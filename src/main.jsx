@@ -1,0 +1,41 @@
+import React, { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight, ChevronDown, Clock3, Instagram, Mail, MapPin, Menu, Phone, Sparkles, X } from 'lucide-react';
+import './styles.css';
+
+const image = (id, width = 1400) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
+const photos = {
+  hero: image('photo-1516975080664-ed2fc6a32937'),
+  styling: image('photo-1524504388940-b1c1722653e1'),
+  color: image('photo-1529139574466-a303027c1d8b'),
+  bridal: image('photo-1519741497674-611481863552'),
+  facial: image('photo-1556228578-8c89e6adf883'),
+  nails: image('photo-1604654894610-df63bc536371'),
+  gallery1: image('photo-1534528741775-53994a69daeb'),
+  gallery2: image('photo-1517841905240-472988babdf9'),
+  gallery3: image('photo-1488426862026-3ee34a7d66df'),
+};
+
+const reveal = { hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: .75, ease: [.2,.8,.2,1] } } };
+function Reveal({ children, className = '', delay = 0 }) { const reduced = useReducedMotion(); return <motion.div className={className} variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, amount: .16 }} transition={{ delay, duration: reduced ? 0 : .75 }}>{children}</motion.div>; }
+function Logo(){ return <a className="logo" href="#top" aria-label="Elixir Noir home"><span className="monogram">E</span><span className="brand">ELIXIR<br/><i>NOIR</i></span></a> }
+function Button({ children, className = '', ...props }) { return <motion.a whileHover={{ y: -3 }} whileTap={{ scale: .98 }} className={`button ${className}`} {...props}>{children}</motion.a> }
+function Header(){ const [open, setOpen]=useState(false); const nav=['Services','The House','Journal','Contact']; return <header className="header"><Logo/><nav className="nav">{nav.map(n=><a href={n==='Services'?'#services':n==='Contact'?'#contact':'#gallery'} key={n}>{n}</a>)}</nav><Button href="#reserve" className="reserve">Reserve a Ritual</Button><button onClick={()=>setOpen(!open)} className="menu" aria-label="Toggle navigation">{open?<X/>:<Menu/>}</button><AnimatePresence>{open&&<motion.nav className="mobile-nav" initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}>{nav.map(n=><a onClick={()=>setOpen(false)} href={n==='Services'?'#services':n==='Contact'?'#contact':'#gallery'} key={n}>{n}</a>)}<Button href="#reserve" onClick={()=>setOpen(false)}>Reserve a Ritual</Button></motion.nav>}</AnimatePresence></header> }
+function Eyebrow({children}) { return <p className="eyebrow"><Sparkles size={17}/>{children}</p> }
+const services = [
+  ['01','Hair Styling','Sculpted movement, polished texture, and a silhouette that stays with you.','From the first brushstroke to the final veil of shine, each look is mapped to your features, your rhythm, your occasion.',photos.styling],
+  ['02','Hair Coloring','Dimensional color with the quiet confidence of something made just for you.','Our colorists work in tones rather than trends: low lights, luminous copper, and brunette depth that catches the light in motion.',photos.color],
+  ['03','Bridal Makeup','A considered composition for the day you will remember in fragments of light.','A private trial, a tailored palette, and makeup that photographs like you — only more awake, more luminous, more entirely yourself.',photos.bridal],
+  ['04','Facial','Skin as a canvas: rested, lit from within, and treated with attention.','Our quiet facial rituals combine slow hands with intelligent formulas, leaving your face fresh enough to feel and never overworked.',photos.facial],
+  ['05','Nail Art','The smallest detail can carry the most presence.','From a sheer, architectural nude to an unexpected lacquered gesture, our artists finish every fingertip with restraint.',photos.nails],
+];
+function Service({ item, index }){ const [number,title,lead,copy,src]=item; return <section className={`service ${index%2?'reverse':''}`}><Reveal className="service-image-wrap"><div className="service-image"><span>{number}</span><img src={src} alt="" loading="lazy"/></div></Reveal><Reveal className="service-content" delay={.08}><Eyebrow>The ritual</Eyebrow><h2>{title}</h2><h3>{lead}</h3><p>{copy}</p><Button href="#reserve" className="text-link">Explore this ritual <ArrowUpRight size={19}/></Button></Reveal></section> }
+function Gallery(){ return <section className="gallery" id="gallery"><Reveal><p className="section-label">A quiet kind of beautiful</p><h2>The Gallery</h2></Reveal><div className="gallery-grid">{[photos.gallery1,photos.gallery2,photos.gallery3].map((src,i)=><Reveal key={src} delay={i*.1}><figure><img src={src} alt={['Editorial salon portrait','Textural hair detail','Beauty portrait'][i]} loading="lazy"/></figure></Reveal>)}</div></section> }
+const artists=[['Amélie','Creative Director',photos.gallery1],['Jonas Vale','Color Specialist',photos.gallery2],['Serena Okafor','Nail Artist',photos.gallery3],['Léa Fontaine','Stylist',photos.styling]];
+function Artists(){return <section className="artists"><Reveal><p className="section-label">Our artists</p><h2>Meet the Stylists</h2></Reveal><div className="artist-grid">{artists.map(([name,role,src],i)=><Reveal key={name} delay={i*.08}><article className="artist"><img src={src} alt={name} loading="lazy"/><h3>{name}</h3><p>{role}</p></article></Reveal>)}</div></section>}
+function Stories(){ const stories=['Every detail, from the scent of the space to the final blowout, is deliberate luxury.','An unforgettable experience — the attention to detail is unmatched.','The team made my wedding feel like a dream. Flawless.']; return <section className="stories"><Reveal><p className="section-label">Client stories</p><h2>Loved by Our Clients</h2></Reveal><div className="story-grid">{stories.map((s,i)=><Reveal key={s} delay={i*.1}><article className="story"><span>★★★★★</span><blockquote>“{s}”</blockquote><p>{['Camille R.','Daria N.','Sarah M.'][i]}</p></article></Reveal>)}</div></section>}
+function Booking(){return <section id="reserve" className="booking"><Reveal><form onSubmit={e=>e.preventDefault()}><p className="section-label">Reserve your visit</p><h2>Begin Your<br/>Transformation</h2><div className="input-row"><input required aria-label="Full name" placeholder="Full name"/><input required type="tel" aria-label="Phone number" placeholder="Phone"/></div><label className="select"><select aria-label="Choose a ritual" defaultValue="Hair Styling"><option>Hair Styling</option><option>Hair Coloring</option><option>Bridal Makeup</option><option>Facial</option><option>Nail Art</option></select><ChevronDown size={20}/></label><button>Confirm appointment</button></form></Reveal></section>}
+function Contact(){ return <footer id="contact" className="contact"><div><h2>Visit the Atelier</h2><ul><li><Clock3/> Tue – Sun, 10:00 – 20:00</li><li><Phone/> +1 (212) 555 0147</li><li><Mail/> hello@elixirnoir.com</li><li><Instagram/> @elixir.noir</li></ul></div><div className="map"><MapPin size={54}/><span>NEW YORK · PARIS · LONDON</span></div></footer> }
+function App(){return <><Header/><main id="top"><section className="hero"><div className="hero-image" style={{backgroundImage:`linear-gradient(90deg,rgba(20,17,14,.91) 0%,rgba(20,17,14,.48) 50%,rgba(20,17,14,.68) 100%),url(${photos.hero})`}}></div><div className="hero-content"><Reveal><p className="intro"><i/> A private beauty atelier <b>/ 01</b></p><h1>Luxury Hair.<em>Timeless</em><em>Beauty.</em></h1><p className="hero-copy">Experience bespoke beauty crafted with precision, elegance, and modern artistry.</p><Button href="#services">Begin your ritual <ArrowUpRight size={19}/></Button></Reveal></div><a href="#services" className="scroll">Scroll to enter <ArrowDown size={18}/></a></section><section className="manifesto"><Reveal><p className="section-label">02 — The menu</p><h2>Beauty, <em>composed.</em></h2><p>A considered edit of hair, skin, and detail — designed to bring you back to yourself.</p></Reveal></section><div id="services">{services.map((x,i)=><Service key={x[0]} item={x} index={i}/>)}</div><Gallery/><Artists/><Stories/><Booking/></main><Contact/></>}
+createRoot(document.getElementById('root')).render(<App/>);
